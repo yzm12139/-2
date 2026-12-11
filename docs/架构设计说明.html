@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>HarmonyDaily 架构设计说明</title>
+<style>
+  body{font-family:"SimSun","宋体",serif;font-size:12pt;line-height:1.6;color:#000}
+  h1{font-family:"SimHei","黑体",sans-serif;font-size:18pt;text-align:center;margin:0 0 18pt}
+  h2{font-family:"SimHei","黑体",sans-serif;font-size:14pt;margin:18pt 0 8pt}
+  h3{font-family:"SimHei","黑体",sans-serif;font-size:12pt;margin:12pt 0 6pt}
+  p{text-indent:2em;margin:6pt 0}
+  .noind{text-indent:0}
+  table{border-collapse:collapse;width:100%;margin:10pt 0;font-size:10.5pt}
+  th,td{border:1px solid #333;padding:5pt 8pt;text-align:left;vertical-align:top}
+  th{background:#eef4f9;font-family:"SimHei","黑体",sans-serif}
+  code,pre{font-family:"Courier New",monospace;font-size:10pt}
+  pre{background:#f6f8fa;border:1px solid #ccc;padding:8pt;white-space:pre-wrap;text-indent:0}
+  .cap{text-align:center;font-size:10.5pt;text-indent:0;margin:4pt 0 10pt}
+  .layer{font-family:"SimHei","黑体",sans-serif}
+</style>
+</head>
+<body>
+
+<h1>HarmonyDaily 系统架构设计说明</h1>
+<p class="cap">（Step 1 交付物 · 可直接用于实验报告"系统设计"章节）</p>
+
+<h2>一、架构总览</h2>
+<p>系统采用四层 MVVM 架构，自上而下依次为视图层（View）、状态层（ViewModel）、服务层（Service）与数据层（Data）。层与层之间通过明确定义的接口通信，视图层不直接访问网络与存储，从而降低耦合、便于调试，也便于在实验报告中分层说明。</p>
+<pre>┌─────────────────────────────────────────────┐
+│  视图层 View：pages/ + components/（ArkUI 声明式 UI）│
+│  Index / List / Detail / AI / Mine 五大页面        │
+├─────────────────────────────────────────────┤
+│  状态层 ViewModel：@State / @Prop / @Link / @Watch │
+│  持有页面状态、处理交互、驱动 UI 刷新                │
+├─────────────────────────────────────────────┤
+│  服务层 Service：HttpUtil + ApiService + MockData  │
+│  统一请求、解析、超时重试、降级链                    │
+├─────────────────────────────────────────────┤
+│  数据层 Data：Preferences + 内置 Mock 数据          │
+│  收藏/缓存持久化，离线兜底                          │
+└─────────────────────────────────────────────┘</pre>
+
+<h2>二、目录结构</h2>
+<p>工程基于 HarmonyOS NEXT Stage 模型（API 12），目录结构如下：</p>
+<pre>HarmonyDaily/
+├─ AppScope/                         应用全局配置
+│  └─ app.json5                      包名、版本、应用图标
+├─ entry/                            主模块
+│  └─ src/main/
+│     ├─ module.json5                模块配置、权限（INTERNET）
+│     ├─ resources/                  字符串、颜色、媒体、页面路由
+│     └─ ets/
+│        ├─ entryability/
+│        │  └─ EntryAbility.ets      应用入口，初始化 Preferences
+│        ├─ common/                  常量、日志、持久化工具
+│        ├─ model/                   数据模型（Weather/Quote/Content/Chat）
+│        ├─ service/                 HttpUtil、ApiService、MockData
+│        ├─ components/              自定义组件（Step 2 填充）
+│        └─ pages/                   五大页面（Step 2 填充）
+├─ build-profile.json5               构建配置、SDK 版本
+└─ oh-package.json5                  包依赖声明</pre>
+
+<h2>三、各层职责与关键类</h2>
+<table>
+  <tr><th>层</th><th>关键文件</th><th>职责</th></tr>
+  <tr><td>视图层</td><td>pages/*.ets、components/*.ets</td><td>ArkUI 声明式界面；Column/Row/List/Swiper/Tabs 组件；页面导航与跳转</td></tr>
+  <tr><td>状态层</td><td>各页面内的 @State 变量</td><td>持有加载态、收藏态、搜索关键词；@Watch 监听变化；@Link 父子双向同步</td></tr>
+  <tr><td>服务层</td><td>HttpUtil.ets、ApiService.ets、MockData.ets</td><td>HTTP 封装（10s 超时、2 次重试）；业务接口聚合；降级链；AI FAQ 本地匹配</td></tr>
+  <tr><td>数据层</td><td>PreferencesUtil.ets、MockData.ets</td><td>收藏/缓存/离线开关持久化；内置结构化兜底数据</td></tr>
+  <tr><td>公共</td><td>Constants.ets、Logger.ets</td><td>接口地址与参数集中管理；统一日志便于测试调试章节引用</td></tr>
+</table>
+
+<h2>四、接口与数据策略</h2>
+<table>
+  <tr><th>数据</th><th>来源</th><th>失败降级</th></tr>
+  <tr><td>天气</td><td>Open-Meteo 公开接口（免密钥），WMO 天气码映射为中文</td><td>返回内置 Mock 天气（多云 26℃）</td></tr>
+  <tr><td>每日一言</td><td>hitokoto 公开接口（免密钥）</td><td>返回内置一言文本</td></tr>
+  <tr><td>内容列表</td><td>本期内置结构化数据，预留接口位置</td><td>本身即为本地数据，无降级风险</td></tr>
+  <tr><td>AI 问答</td><td>自建服务器代理（可选，百度智能云免费服务器）</td><td>本地 FAQ 关键词匹配 → 兜底引导提示</td></tr>
+</table>
+<p>统一网络参数：连接超时 10s、读取超时 10s、最多重试 2 次；请求对象用完即 destroy 释放资源；所有接口地址集中在 Constants.ets 管理。</p>
+
+<h2>五、与五项技术要求的映射</h2>
+<table>
+  <tr><th>技术要求</th><th>本工程的承载位置</th><th>完成状态</th></tr>
+  <tr><td>① ArkUI 组件与 UI</td><td>pages/ 与 components/ 下的声明式组件（Step 2 完成）</td><td>骨架就绪</td></tr>
+  <tr><td>② 页面跳转与组件导航</td><td>Navigation + router.pushUrl 传参（Step 2 完成）</td><td>待实现</td></tr>
+  <tr><td>③ 状态管理</td><td>@State/@Prop/@Link/@Watch（Step 2 完成）</td><td>待实现</td></tr>
+  <tr><td>④ 动画</td><td>骨架屏、收藏、转场（Step 3 完成）</td><td>待实现</td></tr>
+  <tr><td>⑤ HTTP 网络请求</td><td>HttpUtil.ets + ApiService.ets（本步骤已完成）</td><td>已完成</td></tr>
+</table>
+
+<h2>六、设计要点说明</h2>
+<h3>1. 为什么视图层不直接调用网络</h3>
+<p>若在每个页面重复编写 createHttp、解析 JSON、判断状态码的代码，工程会迅速变得难以维护，也不利于实验报告"关键代码"章节的定位。通过 ApiService 聚合业务接口，页面只需一行调用即可获得可直接展示的数据模型，网络异常在服务层统一降级，页面永远拿到有效数据。</p>
+<h3>2. 为什么保留内置 Mock 数据</h3>
+<p>课堂演示环境的网络不稳定是常见风险。内置结构化数据保证断网时首页、列表、详情仍可完整演示，避免"演示中断而无从解释"的尴尬，也是分层降级策略在 P0 层面的体现。</p>
+<h3>3. 为什么接口地址集中管理</h3>
+<p>接口地址、超时、重试次数、存储键等均放在 Constants.ets。调试时只需改一处，报告"接口设计"章节也可直接引用该文件的常量说明，避免地址散落各处导致的口径不一致。</p>
+
+</body>
+</html>

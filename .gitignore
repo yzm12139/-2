@@ -1,0 +1,51 @@
+# HarmonyDaily · Git 忽略规则
+# 说明：只提交源码与文档，不提交构建产物、本地缓存与 IDE 配置
+
+# ---------- DevEco Studio / 构建产物 ----------
+oh_modules/
+**/oh_modules/
+build/
+**/build/
+.hvigor/
+**/.hvigor/
+.cxx/
+**/.cxx/
+node_modules/
+**/node_modules/
+
+# ---------- 编译输出 ----------
+*.hap
+*.hsp
+*.har
+*.abc
+*.js.map
+**/build/default/
+entry/.preview/
+.preview/
+
+# ---------- IDE / 系统 ----------
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+
+# ---------- 日志与临时文件 ----------
+*.log
+logs/
+temp/
+tmp/
+*.tmp
+
+# ---------- 本地签名与私密配置（禁止提交） ----------
+*.p12
+*.cer
+*.p7b
+*.keystore
+signing-config.local.json
+local.properties
+
+# ---------- 敏感信息 ----------
+.env
+.env.*
+config/local-*.json
