@@ -28,7 +28,7 @@ export struct ExploreTab {
     this.loadContents();
   }
 
-  get filteredContents(): ContentItem[] {
+  filteredContents(): ContentItem[] {
     if (this.keyword.trim().length === 0) {
       return this.contents;
     }
@@ -74,7 +74,7 @@ export struct ExploreTab {
       .padding({ left: 16, right: 16, bottom: 10 })
 
       // 内容列表
-      if (this.filteredContents.length === 0) {
+      if (this.filteredContents().length === 0) {
         Column() {
           Text('没有找到相关内容')
             .fontSize(14)
@@ -84,7 +84,7 @@ export struct ExploreTab {
         .width('100%')
       } else {
         List() {
-          ForEach(this.filteredContents, (item: ContentItem) => {
+          ForEach(this.filteredContents(), (item: ContentItem) => {
             ListItem() {
               ContentCard({ item: item })
                 .margin({ bottom: 10 })
