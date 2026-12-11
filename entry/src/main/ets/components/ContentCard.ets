@@ -7,6 +7,7 @@ export struct ContentCard {
     id: '', category: '', title: '', summary: '', cover: '#14456E', readMinutes: 0
   };
   @Prop favorite: boolean = false;
+  @State private appearOpacity: number = 0;
 
   build() {
     Row() {
@@ -53,5 +54,12 @@ export struct ContentCard {
     .width('100%')
     .borderRadius(12)
     .backgroundColor(Color.White)
+    .opacity(this.appearOpacity)
+    // 显式动画：卡片进入列表时淡入（技术要求④）
+    .onAppear(() => {
+      this.getUIContext().animateTo({ duration: 320, curve: Curve.EaseOut }, () => {
+        this.appearOpacity = 1;
+      });
+    })
   }
 }
