@@ -1,5 +1,5 @@
 import { ApiService } from '../service/ApiService';
-import { WeatherInfo, QuoteInfo, ContentItem } from '../model/Models';
+import { WeatherInfo, QuoteInfo, ContentItem, SentimentResult } from '../model/Models';
 import { MockData } from '../service/MockData';
 import { WeatherCard } from '../components/WeatherCard';
 import { QuoteCard } from '../components/QuoteCard';
@@ -15,6 +15,7 @@ import { router } from '@kit.ArkUI';
 export struct HomeTab {
   @State weather: WeatherInfo = MockData.weather;
   @State quote: QuoteInfo = MockData.quote;
+  @State sentiment: SentimentResult = { label: '', confidence: 0, source: '' };
   @State contents: ContentItem[] = [];
   @State isLoading: boolean = true;
   @State isRefreshing: boolean = false;
@@ -27,6 +28,8 @@ export struct HomeTab {
     this.isLoading = true;
     this.weather = await ApiService.getWeather();
     this.quote = await ApiService.getQuote();
+    // 百度 NLP：分析当前一言的情绪（在线代理 → 本地规则降级）
+    this.sentiment = await ApiService.analyzeSentiment(this.quote.text);
     this.contents = await ApiService.getContents();
     this.isLoading = false;
   }
@@ -62,7 +65,7 @@ export struct HomeTab {
               WeatherCard({ weather: this.weather })
                 .margin({ bottom: 14 })
 
-              QuoteCard({ quote: this.quote })
+              QuoteCard({ quote: this.quote, sentiment: this.sentiment })
                 .margin({ bottom: 20 })
                 .onClick(() => {
                   router.pushUrl({ url: 'pages/DetailPage', params: { id: 'quote' } });

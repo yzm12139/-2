@@ -10,6 +10,7 @@
  *
  * 路由：GET  /health          —— 健康检查 / 配置状态
  *       POST /api/ai/chat     —— AI 问答，body: { "question": "..." }
+ *       POST /api/ai/sentiment —— 百度 NLP 情感倾向分析，body: { "text": "..." }
  *
  * 配置：见 .env.example（复制为 .env 后填写）
  */
@@ -57,6 +58,11 @@ const LLM_MODEL = process.env.LLM_MODEL || 'deepseek-chat';
 const LLM_MOCK = process.env.LLM_MOCK === 'true';
 const UPSTREAM_TIMEOUT_MS = parseInt(process.env.UPSTREAM_TIMEOUT_MS || '15000', 10);
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
+
+// 百度智能云 NLP（情感倾向分析）
+const BAIDU_API_KEY = process.env.BAIDU_API_KEY || '';
+const BAIDU_SECRET_KEY = process.env.BAIDU_SECRET_KEY || '';
+const baiduNlp = require('./baidu-nlp');
 
 const SYSTEM_PROMPT =
   '你是 HarmonyDaily 应用内的智能助手，面向在校学生。回答学习、生活、科技相关问题，' +
@@ -111,6 +117,25 @@ function mockAnswer(question) {
     return '本应用的服务端代理部署在百度智能云，大模型密钥只保存在服务端，客户端不接触密钥。';
   }
   return '这是服务端 Mock 回答：「' + question + '」。配置真实大模型 Key 后即可获得智能回答；未配置时客户端会自动降级到本地 FAQ。';
+}
+
+/** Mock 情感分析：无百度 Key 时按关键词模拟，保证链路可演示 */
+function mockSentiment(text) {
+  const positive = ['好', '喜欢', '开心', '愉快', '棒', '赞', '美好', '高兴', '优秀'];
+  const negative = ['差', '难过', '失望', '讨厌', '糟糕', '差劲', '伤心', '垃圾', '烦'];
+  let score = 0;
+  for (const w of positive) { if (text.includes(w)) { score += 1; } }
+  for (const w of negative) { if (text.includes(w)) { score -= 1; } }
+  const sentiment = score > 0 ? 2 : (score < 0 ? 0 : 1);
+  const label = sentiment === 2 ? '正面' : (sentiment === 0 ? '负面' : '中性');
+  return {
+    sentiment: sentiment,
+    label: label,
+    confidence: 0.8,
+    positiveProb: 0,
+    negativeProb: 0,
+    source: 'Mock 规则匹配'
+  };
 }
 
 /** 调用 OpenAI 兼容的大模型 chat/completions 接口 */
@@ -208,6 +233,7 @@ const server = http.createServer(async (req, res) => {
       mode: LLM_MOCK ? 'mock' : 'llm',
       model: LLM_MODEL,
       configured: LLM_MOCK || LLM_API_KEY.length > 0,
+      baiduNlpConfigured: BAIDU_API_KEY.length > 0 && BAIDU_SECRET_KEY.length > 0,
       uptimeSeconds: Math.round(process.uptime())
     });
     return;
@@ -252,9 +278,56 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 百度 NLP 情感倾向分析
+  if (req.method === 'POST' && req.url === '/api/ai/sentiment') {
+    try {
+      const raw = await readBody(req);
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch (e) {
+        sendJson(res, 400, { error: '请求体不是合法 JSON' });
+        return;
+      }
+      const text = typeof body.text === 'string' ? body.text.trim() : '';
+      if (text.length === 0) {
+        sendJson(res, 400, { error: 'text 不能为空' });
+        return;
+      }
+      if (text.length > 500) {
+        sendJson(res, 400, { error: 'text 不能超过 500 字' });
+        return;
+      }
+
+      let result;
+      let source;
+      if (BAIDU_API_KEY && BAIDU_SECRET_KEY) {
+        result = await baiduNlp.analyzeSentiment(text, BAIDU_API_KEY, BAIDU_SECRET_KEY);
+        source = '百度智能云 NLP';
+      } else {
+        result = mockSentiment(text);
+        source = result.source;
+      }
+      sendJson(res, 200, {
+        text: text,
+        sentiment: result.sentiment,
+        label: result.label,
+        confidence: result.confidence,
+        positiveProb: result.positiveProb,
+        negativeProb: result.negativeProb,
+        source: source
+      });
+      log('INFO', `sentiment ok (${Date.now() - start}ms): ${result.label} - ${text.slice(0, 30)}`);
+    } catch (e) {
+      log('ERROR', `sentiment fail: ${e.message}`);
+      sendJson(res, 502, { error: e.message, label: '', source: '服务端异常' });
+    }
+    return;
+  }
+
   sendJson(res, 404, {
     error: 'Not Found',
-    hint: 'GET /health  |  POST /api/ai/chat'
+    hint: 'GET /health  |  POST /api/ai/chat  |  POST /api/ai/sentiment'
   });
 });
 
@@ -263,5 +336,10 @@ server.listen(PORT, '0.0.0.0', () => {
   log('INFO', `mode=${LLM_MOCK ? 'MOCK' : 'LLM'} model=${LLM_MODEL} base=${LLM_BASE_URL}`);
   if (!LLM_MOCK && !LLM_API_KEY) {
     log('WARN', 'LLM_API_KEY 未配置：/api/ai/chat 将返回 502，客户端会自动降级到本地 FAQ');
+  }
+  if (BAIDU_API_KEY && BAIDU_SECRET_KEY) {
+    log('INFO', '百度 NLP 已配置：/api/ai/sentiment 走真实情感分析');
+  } else {
+    log('WARN', '百度 NLP 未配置：/api/ai/sentiment 走 Mock 规则匹配');
   }
 });
