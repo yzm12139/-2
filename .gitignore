@@ -49,3 +49,6 @@ local.properties
 .env
 .env.*
 config/local-*.json
+
+# ---------- IDE 分析缓存 ----------
+.appanalyzer/

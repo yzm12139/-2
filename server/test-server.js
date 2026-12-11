@@ -72,6 +72,15 @@ function request(method, route, body) {
     assert.strictEqual(invalid.status, 400, '空问题应返回 400');
     console.log('PASS  POST /api/ai/chat (空问题) -> 400');
 
+    const senti = await request('POST', '/api/ai/sentiment', { text: '今天天气真好，非常开心！' });
+    assert.strictEqual(senti.status, 200, '/api/ai/sentiment 应返回 200');
+    assert.ok(['正面', '负面', '中性'].indexOf(senti.body.label) >= 0, 'label 应为三类之一');
+    console.log('PASS  POST /api/ai/sentiment -> 200, label=' + senti.body.label + ', source=' + senti.body.source);
+
+    const sentiInvalid = await request('POST', '/api/ai/sentiment', { text: '' });
+    assert.strictEqual(sentiInvalid.status, 400, '空文本应返回 400');
+    console.log('PASS  POST /api/ai/sentiment (空文本) -> 400');
+
     console.log('ALL TESTS PASSED');
   } catch (e) {
     console.error('TEST FAILED: ' + e.message);

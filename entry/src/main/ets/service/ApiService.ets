@@ -2,7 +2,7 @@ import { HttpUtil } from './HttpUtil';
 import { MockData } from './MockData';
 import { Constants } from '../common/Constants';
 import { Logger } from '../common/Logger';
-import { WeatherInfo, QuoteInfo, ContentItem, weatherCodeToText, ChatMessage } from '../model/Models';
+import { WeatherInfo, QuoteInfo, ContentItem, weatherCodeToText, ChatMessage, SentimentResult } from '../model/Models';
 
 /**
  * 服务层：统一封装业务接口 + 降级链
@@ -58,6 +58,43 @@ export class ApiService {
       return MockData.contents;
     }
     return MockData.contents.filter((item: ContentItem) => item.category === category);
+  }
+
+  /**
+   * 情感分析降级链：在线代理（百度 NLP）→ 本地关键词规则
+   * 密钥保留在服务端，客户端仅传文本；无服务端时自动走本地规则
+   */
+  static async analyzeSentiment(text: string): Promise<SentimentResult> {
+    if (Constants.SENTIMENT_URL.length > 0) {
+      try {
+        const body = JSON.stringify({ text: text });
+        const raw = await HttpUtil.post(Constants.SENTIMENT_URL, body);
+        const json: Record<string, object> = JSON.parse(raw) as Record<string, object>;
+        return {
+          label: String(json['label'] ?? '中性'),
+          confidence: Number(json['confidence'] ?? 0),
+          source: String(json['source'] ?? '服务端')
+        };
+      } catch (e) {
+        Logger.warn('sentiment proxy failed, fallback to local rule');
+      }
+    }
+    // 本地关键词规则降级
+    const positive = ['好', '喜欢', '开心', '愉快', '棒', '赞', '美好', '高兴', '温暖', '希望'];
+    const negative = ['差', '难过', '失望', '讨厌', '糟糕', '伤心', '孤独', '遗憾', '痛苦'];
+    let score = 0;
+    for (const w of positive) {
+      if (text.includes(w)) {
+        score += 1;
+      }
+    }
+    for (const w of negative) {
+      if (text.includes(w)) {
+        score -= 1;
+      }
+    }
+    const label = score > 0 ? '正面' : (score < 0 ? '负面' : '中性');
+    return { label: label, confidence: 0.75, source: '本地规则' };
   }
 
   /**
