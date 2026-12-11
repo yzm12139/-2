@@ -1,5 +1,5 @@
-import dataPreferences from '@ohos.data.preferences';
-import common from '@ohos.app.ability.common';
+import { preferences as dataPreferences } from '@kit.ArkData';
+import { common } from '@kit.AbilityKit';
 import { Constants } from './Constants';
 import { Logger } from './Logger';
 

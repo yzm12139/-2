@@ -1,5 +1,4 @@
-import http from '@ohos.net.http';
-import { BusinessError } from '@ohos.base';
+import { http } from '@kit.NetworkKit';
 import { Constants } from '../common/Constants';
 import { Logger } from '../common/Logger';
 

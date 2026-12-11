@@ -1,4 +1,4 @@
-import hilog from '@ohos.hilog';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 
 /**
  * 统一日志工具：便于实验报告"测试调试"章节引用错误日志

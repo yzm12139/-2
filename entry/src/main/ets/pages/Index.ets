@@ -1,36 +1,61 @@
+import { HomeTab } from './HomeTab';
+import { ExploreTab } from './ExploreTab';
+import { AiTab } from './AiTab';
+import { MineTab } from './MineTab';
+
 /**
- * 首页占位页（工程骨架阶段）
- * 说明：完整五大页面 UI 将在 M3a 阶段实现
+ * 主页面：Tabs 容器，承载首页/发现/AI/我的四个主 Tab
+ * 详情页为独立页面，由列表卡片 router.pushUrl 跳转（见 ExploreTab）
+ * 技术要求：①ArkUI组件 ②组件导航 ③状态管理
  */
 @Entry
 @Component
 struct Index {
-  @State private message: string = 'HarmonyDaily 工程骨架已就绪';
+  @State currentTabIndex: number = 0;
 
-  build() {
+  @Builder
+  tabBuilder(index: number, icon: string, label: string) {
     Column() {
-      Image($r('app.media.app_icon'))
-        .width(96)
-        .height(96)
-        .margin({ top: 120, bottom: 24 })
-
-      Text(this.message)
-        .fontSize(20)
-        .fontWeight(FontWeight.Bold)
-        .fontColor('#14456E')
-
-      Text('每日资讯助手 · 鸿蒙综合实验项目')
-        .fontSize(14)
-        .fontColor('#7C8B9E')
-        .margin({ top: 12 })
-
-      Text('下一步：实现首页 / 列表 / 详情 / AI 问答 / 我的 五大页面')
-        .fontSize(12)
-        .fontColor('#9AA7B5')
-        .margin({ top: 40 })
+      Text(icon)
+        .fontSize(21)
+        .fontColor(this.currentTabIndex === index ? '#0E7C86' : '#9AA7B5')
+      Text(label)
+        .fontSize(11)
+        .fontColor(this.currentTabIndex === index ? '#0E7C86' : '#9AA7B5')
+        .margin({ top: 2 })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F5F8FC')
+    .justifyContent(FlexAlign.Center)
+  }
+
+  build() {
+    Tabs({ barPosition: BarPosition.End, index: this.currentTabIndex }) {
+      TabContent() {
+        HomeTab()
+      }
+      .tabBar(this.tabBuilder(0, '⌂', '首页'))
+
+      TabContent() {
+        ExploreTab()
+      }
+      .tabBar(this.tabBuilder(1, '☰', '发现'))
+
+      TabContent() {
+        AiTab()
+      }
+      .tabBar(this.tabBuilder(2, '✦', 'AI'))
+
+      TabContent() {
+        MineTab()
+      }
+      .tabBar(this.tabBuilder(3, '◉', '我的'))
+    }
+    .onChange((index: number) => {
+      this.currentTabIndex = index;
+    })
+    .width('100%')
+    .height('100%')
+    .barHeight(56)
   }
 }
