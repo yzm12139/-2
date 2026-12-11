@@ -42,6 +42,13 @@ export interface QuoteInfo {
   source: string;
 }
 
+// ---------- 情感分析（百度 NLP）----------
+export interface SentimentResult {
+  label: string;       // 正面 / 负面 / 中性
+  confidence: number;  // 置信度 0~1
+  source: string;      // 来源：百度智能云 NLP / Mock 规则匹配 / 本地规则
+}
+
 // ---------- 内容条目 ----------
 export interface ContentItem {
   id: string;

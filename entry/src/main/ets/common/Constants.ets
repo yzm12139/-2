@@ -16,6 +16,11 @@ export class Constants {
   // 例：'http://YOUR_SERVER_IP:8080/api/ai/chat'
   static readonly AI_PROXY_URL: string = '';
 
+  // 百度 NLP 情感分析代理地址（部署后填入，留空则走本地规则匹配）
+  // 服务端已内置百度 Key、token 缓存与 QPS 节流；客户端不接触任何密钥
+  // 例：'http://YOUR_SERVER_IP:8080/api/ai/sentiment'
+  static readonly SENTIMENT_URL: string = '';
+
   // Preferences 存储键
   static readonly PREF_NAME: string = 'harmony_daily_pref';
   static readonly KEY_FAVORITES: string = 'favorites';
