@@ -94,6 +94,8 @@ export struct AiTab {
             .borderRadius(12)
             .backgroundColor(msg.role === 'user' ? '#E3EEF7' : Color.White)
             .margin({ bottom: 10 })
+            // 转场动画：新消息插入时淡入并上移（技术要求④）
+            .transition({ type: TransitionType.Insert, opacity: 0, translate: { x: 0, y: 10 } })
           }
         }, (msg: ChatMessage) => msg.id)
 
