@@ -30,7 +30,7 @@ export struct MineTab {
     this.offlineMode = offline === 'true';
   }
 
-  get favoriteContents(): ContentItem[] {
+  favoriteContents(): ContentItem[] {
     return MockData.contents.filter((item: ContentItem) =>
       this.favoriteIds.includes(item.id));
   }
@@ -73,14 +73,14 @@ export struct MineTab {
           .margin({ bottom: 20 })
 
           // 收藏列表
-          Text(`我的收藏（${this.favoriteContents.length}）`)
+          Text(`我的收藏（${this.favoriteContents().length}）`)
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
             .fontColor('#16263D')
             .width('100%')
             .padding({ left: 2, bottom: 10 })
 
-          if (this.favoriteContents.length === 0) {
+          if (this.favoriteContents().length === 0) {
             Column() {
               Text('还没有收藏内容')
                 .fontSize(14)
@@ -93,7 +93,7 @@ export struct MineTab {
             .width('100%')
             .padding({ top: 40, bottom: 40 })
           } else {
-            ForEach(this.favoriteContents, (item: ContentItem) => {
+            ForEach(this.favoriteContents(), (item: ContentItem) => {
               ContentCard({ item: item, favorite: true })
                 .margin({ bottom: 10 })
                 .onClick(() => {
