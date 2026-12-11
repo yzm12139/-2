@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>HarmonyDaily 鸿蒙综合实验报告</title>
+<style>
+  @page { size: A4; margin: 2.5cm 2.5cm 2.5cm 2.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "宋体", SimSun, "Times New Roman";
+    font-size: 12pt;             /* 小四 */
+    line-height: 20pt;           /* 固定行距 20 磅 */
+    color: #000;
+    margin: 0;
+    text-align: left;
+  }
+  p { margin: 0; text-indent: 2em; }
+  .noind { text-indent: 0; }
+  h1, h2, h3, h4 { font-family: "黑体", SimHei; font-weight: normal; margin: 0; text-indent: 0; }
+
+  /* ---------- 封面 ---------- */
+  .cover { page-break-after: always; }
+  .cover .title {
+    font-family: "黑体", SimHei; font-size: 26pt; text-align: center;
+    letter-spacing: 8pt; margin-top: 90pt; margin-bottom: 60pt; text-indent: 0;
+  }
+  .cover .info { font-size: 16pt; line-height: 2.4; margin-left: 90pt; text-indent: 0; }
+  .cover .info .k { display: inline-block; min-width: 150pt; }
+  .cover .info .v { border-bottom: 1px solid #000; display: inline-block; min-width: 170pt; }
+  .cover .foot {
+    font-family: "黑体", SimHei; font-size: 16pt; text-align: center;
+    margin-top: 120pt; text-indent: 0;
+  }
+
+  /* ---------- 说明页 ---------- */
+  .notice { page-break-after: always; }
+  .notice h2 { font-size: 18pt; text-align: center; margin-bottom: 24pt; }
+  .notice p { margin-bottom: 12pt; }
+
+  /* ---------- 正文标题 ---------- */
+  .h1 { font-family: "黑体", SimHei; font-size: 14pt; margin-top: 18pt; margin-bottom: 8pt; }
+  .h2 { font-family: "黑体", SimHei; font-size: 12pt; margin-top: 12pt; margin-bottom: 6pt; }
+  .h3 { font-family: "宋体", SimSun; font-size: 12pt; font-weight: bold; margin-top: 8pt; }
+
+  /* ---------- 表格（五号字） ---------- */
+  table {
+    width: 100%; border-collapse: collapse; margin: 8pt 0 12pt 0;
+    font-family: "宋体", SimSun, "Times New Roman"; font-size: 10.5pt;
+    line-height: 15pt;
+  }
+  th, td { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; }
+  th { background: #eef2f6; font-weight: bold; text-align: center; }
+  td.c { text-align: center; }
+  .caption { font-size: 10.5pt; text-align: center; text-indent: 0; margin: 4pt 0 6pt 0; }
+
+  /* ---------- 代码块 ---------- */
+  pre {
+    font-family: "Courier New", Consolas, monospace; font-size: 9pt; line-height: 13pt;
+    background: #f5f7f9; border: 1px solid #ccc; padding: 8pt 10pt; margin: 6pt 0 10pt 0;
+    white-space: pre-wrap; word-break: break-all; text-indent: 0;
+  }
+
+  /* ---------- 成绩评定 ---------- */
+  .score-box { border: 1px solid #000; padding: 10pt; margin-top: 10pt; }
+  .score-box p { text-indent: 0; margin-bottom: 8pt; }
+  .sign { margin-top: 40pt; text-align: right; text-indent: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<div class="cover">
+  <div class="title">实 验 报 告</div>
+  <div class="info">
+    <p class="noind"><span class="k">课程名称：</span><span class="v">鸿蒙开发技术</span></p>
+    <p class="noind"><span class="k">实验项目：</span><span class="v">HarmonyDaily 每日资讯助手</span></p>
+    <p class="noind"><span class="k">专业班级：</span><span class="v">24 卓越工程师班 BX 班</span></p>
+    <p class="noind"><span class="k">姓名：</span><span class="v"></span></p>
+    <p class="noind"><span class="k">学号：</span><span class="v"></span></p>
+    <p class="noind"><span class="k">指导教师：</span><span class="v">谢香艳</span></p>
+    <p class="noind"><span class="k">日期：</span><span class="v">2026 年 12 月 20 日</span></p>
+  </div>
+  <div class="foot">实践教学中心制</div>
+</div>
+
+<!-- ============ 实验报告说明 ============ -->
+<div class="notice">
+  <h2>实验报告说明</h2>
+  <p>1. 实验报告应包含实验目的、实验条件、实验方法、实验内容、结果分析、成绩评定等内容。</p>
+  <p>2. 学生应认真撰写实验内容，并对实验进行总结分析。</p>
+  <p>3. 指导教师应严格依照成绩评定标准对实验报告进行成绩评定并签字，评语围绕实验报告内容，具体、有针对性、有建设性。</p>
+  <p>4. 格式要求：A4 幅面，双面打印。封面汉字采用三号宋体、外文数字采用三号 Times New Roman 体，下划线居中填写；正文汉字采用小四号宋体、外文数字采用小四号 Times New Roman 体，左对齐填写，首行缩进 2 字符，行距固定值 20 磅，图或表的字体大小为五号字。</p>
+</div>
+
+<!-- ============ 基本信息表 ============ -->
+<table>
+  <tr>
+    <td style="width:18%">实验地点：</td><td style="width:32%"></td>
+    <td style="width:18%">指导教师：</td><td style="width:32%">谢香艳</td>
+  </tr>
+  <tr>
+    <td>同组人员：</td><td>无</td><td>实验学时：</td><td></td>
+  </tr>
+</table>
+
+<!-- ============ 一、实验目标 ============ -->
+<p class="h1">一、实验目标</p>
+<p>开发一个基于鸿蒙的项目。本项目为 HarmonyDaily 每日资讯助手，通过综合项目巩固深化鸿蒙开发相关知识，提升实际应用开发能力。具体目标包括：</p>
+<p>（1）培养团队协作意识，提高项目开发中的沟通、协调和任务分工能力；本项目为单人完成，但仍按企业流程规范组织各阶段工作。</p>
+<p>（2）锻炼需求分析、功能设计、程序实现和测试调试等全过程开发能力，形成从需求到交付的完整闭环。</p>
+<p>（3）培养创新思维和解决实际问题的能力，在五项硬性技术要求之上引入 AI 智能问答作为创新项。</p>
+<p>（4）使学生掌握规范的软件开发流程，提升项目文档编写和代码质量管理能力，实践 Git 版本管理与分支协作。</p>
+
+<!-- ============ 二、实验条件 ============ -->
+<p class="h1">二、实验条件（环境）</p>
+<table>
+  <tr><th>类别</th><th>具体配置</th></tr>
+  <tr><td class="c">操作系统</td><td>Windows 10 / Windows 11 / macOS</td></tr>
+  <tr><td class="c">开发工具</td><td>DevEco Studio（HarmonyOS NEXT）</td></tr>
+  <tr><td class="c">SDK</td><td>API 12，DEVECO_SDK_HOME 指向 DevEco 内置 SDK</td></tr>
+  <tr><td class="c">接口调试</td><td>Postman（用于验证公开接口与自建代理）</td></tr>
+  <tr><td class="c">辅助工具</td><td>IDEA、Node.js 22（服务端代理）、Git</td></tr>
+  <tr><td class="c">测试设备</td><td>DevEco 本地模拟器 / HarmonyOS 真机</td></tr>
+</table>
+
+<!-- ============ 三、实验方法 ============ -->
+<p class="h1">三、实验方法（原理）</p>
+<p>综合运用鸿蒙开发技术的"ArkTS、ArkUI、路由、组件导航、生命周期、状态管理、动画、网络请求"等课程知识，设计开发一个综合性的鸿蒙项目。包含以下基本要求，本项目逐条落实：</p>
+<table>
+  <tr><th style="width:8%">序号</th><th>基本要求</th><th style="width:26%">本项目落实方式</th></tr>
+  <tr><td class="c">1</td><td>综合运用 ArkUI 组件，合理设计 UI 界面</td><td>四 Tab 界面，Column/Row/List/Search 等组件</td></tr>
+  <tr><td class="c">2</td><td>项目包含页面数据的传递与跳转，能够实现组件导航功能</td><td>router.pushUrl 传递内容 id 至详情页</td></tr>
+  <tr><td class="c">3</td><td>合理使用状态管理功能</td><td>@State、@Prop、@Watch、$$ 双向绑定</td></tr>
+  <tr><td class="c">4</td><td>合理的使用动画功能，保持页面的生动美观</td><td>缩放、转场、淡入、呼吸四类动画</td></tr>
+  <tr><td class="c">5</td><td>项目实现功能中应具备网络功能实现，能够恰当使用 HTTP 协议</td><td>HttpUtil 统一封装 GET/POST、超时与重试</td></tr>
+</table>
+
+<!-- ============ 四、实验内容 ============ -->
+<p class="h1">四、实验内容（步骤）</p>
+
+<!-- (一) 项目概述 -->
+<p class="h2">(一) 项目概述</p>
+<p class="h3">1. 项目背景</p>
+<p>面向在校学生日常信息获取场景，构建一个聚合天气、每日一言、精选内容与智能问答的鸿蒙原生应用。课程要求以综合项目形式覆盖 ArkTS/ArkUI 核心知识，因此选择"每日资讯助手"作为载体——它天然需要网络请求、列表渲染、状态管理与页面跳转，能够完整覆盖五项技术要求，避免为凑功能而堆砌页面。</p>
+<p class="h3">2. 预期目标</p>
+<p>交付一个可在 DevEco 模拟器中运行、覆盖五项技术要求的 HarmonyOS NEXT 应用，配套完整的需求、设计、测试文档与 Git 提交历史，并按学校格式完成本实验报告。</p>
+<p class="h3">3. 主要功能</p>
+<p>应用包含四个 Tab 页面与一个详情页面：首页聚合天气卡、一言卡与精选内容；发现页按分类浏览并搜索内容；智能问答页提供 AI 问答并标注来源；我的页管理收藏与离线开关；详情页展示内容全文并支持收藏。</p>
+<p class="h3">4. 实现成果</p>
+<p>完成 24 个源文件组成的鸿蒙工程，含 6 个页面、4 个复用组件、4 层服务架构；实现 20 条测试用例覆盖的功能；命令行编译通过并生成 212KB 的 HAP 安装包；建立含 4 个里程碑标签、规范提交历史的 Git 仓库。</p>
+
+<!-- (二) 需求分析 -->
+<p class="h2">(二) 项目需求分析</p>
+<p class="h3">1. 功能需求</p>
+<table>
+  <tr><th style="width:12%">编号</th><th style="width:26%">功能</th><th>说明</th></tr>
+  <tr><td class="c">FR-01</td><td>首页信息聚合</td><td>展示天气、一言与精选内容，含加载态</td></tr>
+  <tr><td class="c">FR-02</td><td>内容分类浏览</td><td>分类过滤、关键词搜索、空状态提示</td></tr>
+  <tr><td class="c">FR-03</td><td>详情页与收藏</td><td>接收 id 跳转详情，收藏状态本地持久化</td></tr>
+  <tr><td class="c">FR-04</td><td>智能问答</td><td>在线代理→本地 FAQ→兜底提示三级降级</td></tr>
+  <tr><td class="c">FR-05</td><td>我的与收藏管理</td><td>收藏列表、离线开关</td></tr>
+  <tr><td class="c">FR-06</td><td>下拉刷新与加载态</td><td>下拉刷新、骨架屏反馈</td></tr>
+</table>
+<p class="h3">2. 非功能需求</p>
+<table>
+  <tr><th style="width:12%">编号</th><th style="width:18%">类别</th><th>需求</th></tr>
+  <tr><td class="c">NFR-01</td><td class="c">性能</td><td>首屏数据加载不超过 3 秒（正常网络）</td></tr>
+  <tr><td class="c">NFR-02</td><td class="c">性能</td><td>页面切换无明显卡顿</td></tr>
+  <tr><td class="c">NFR-03</td><td class="c">可靠性</td><td>接口失败 100% 触发降级，无崩溃</td></tr>
+  <tr><td class="c">NFR-04</td><td class="c">安全性</td><td>不硬编码任何 API Key</td></tr>
+  <tr><td class="c">NFR-05</td><td class="c">安全性</td><td>AI 回答含免责声明与来源标注</td></tr>
+  <tr><td class="c">NFR-06</td><td class="c">易用性</td><td>核心操作路径不超过 3 次点击</td></tr>
+  <tr><td class="c">NFR-07</td><td class="c">可维护性</td><td>网络逻辑与 UI 解耦</td></tr>
+  <tr><td class="c">NFR-08</td><td class="c">兼容性</td><td>适配手机、平板、2in1 设备</td></tr>
+</table>
+<p class="h3">3. 技术需求</p>
+<p>开发环境为 DevEco Studio + API 12（HarmonyOS NEXT），编程语言 ArkTS，UI 框架 ArkUI，状态管理使用 @State/@Prop/@Watch 等装饰器，本地存储使用 Preferences。第三方服务采用免密钥公开接口（Open-Meteo 天气、一言）作为网络数据源；AI 问答的服务端代理使用 Node.js 部署于百度智能云免费试用服务器，密钥仅保存在服务端 .env 文件。版本管理采用 Git，遵循 Conventional Commits 规范与 main/develop/feature 分支策略。</p>
+
+<!-- (三) 系统设计 -->
+<p class="h2">(三) 项目系统设计</p>
+<p class="h3">1. 架构设计</p>
+<p>系统采用 MVVM 分层架构，自上而下分为四层，保证 UI 与数据解耦：</p>
+<table>
+  <tr><th style="width:20%">层次</th><th style="width:34%">主要文件</th><th>职责</th></tr>
+  <tr><td class="c">UI 表现层</td><td>pages/、components/</td><td>页面渲染、用户交互、状态展示</td></tr>
+  <tr><td class="c">业务服务层</td><td>service/ApiService.ets</td><td>业务编排、三级降级链</td></tr>
+  <tr><td class="c">网络通信层</td><td>service/HttpUtil.ets</td><td>GET/POST、超时 10s、重试 2 次</td></tr>
+  <tr><td class="c">数据模型层</td><td>model/、common/</td><td>数据结构、常量、工具、本地存储</td></tr>
+</table>
+<p>关键设计决策：视图层只调用 ApiService，不直接接触 HttpUtil；任何外部接口（天气、一言、AI 代理）失效时由 ApiService 捕获异常并返回 MockData 兜底数据，保证演示链路不中断，实现"降级优先"的可靠性目标。</p>
+<p class="h3">2. 模块划分</p>
+<p>模块包括：首页模块（HomeTab）、发现模块（ExploreTab）、智能问答模块（AiTab）、个人中心模块（MineTab）、详情模块（DetailPage），以及公共组件模块（天气卡、一言卡、内容卡、骨架屏）。模块间通过 router 传参与 @Prop 单向数据流协作，避免双向依赖。</p>
+
+<!-- (四) 功能实现 -->
+<p class="h2">(四) 项目功能实现</p>
+<p class="h3">1. 项目结构说明</p>
+<pre>HarmonyDaily/
+├── AppScope/                      应用全局配置与图标
+├── entry/src/main/
+│   ├── ets/
+│   │   ├── entryability/          EntryAbility.ets 应用入口
+│   │   ├── common/                Constants / Logger / PreferencesUtil
+│   │   ├── model/                 Models.ets 四类数据模型
+│   │   ├── service/               HttpUtil / ApiService / MockData
+│   │   ├── components/            WeatherCard / QuoteCard / ContentCard / SkeletonCard
+│   │   └── pages/                 Index / HomeTab / ExploreTab / AiTab / MineTab / DetailPage
+│   └── resources/                 页面配置、字符串、颜色、媒体资源
+├── server/                        AI 代理服务（Node.js 零依赖）
+└── docs/                          需求、方案、设计、测试等 6 份文档</pre>
+<p class="h3">2. 主要功能实现和关键代码呈现</p>
+<p><b>（1）HTTP 网络请求封装（技术要求⑤）</b></p>
+<pre>static async get(url: string, retryTimes: number = Constants.MAX_RETRY): Promise&lt;string&gt; {
+  for (let attempt = 0; attempt &lt;= retryTimes; attempt++) {
+    let request: http.HttpRequest | undefined = undefined;
+    try {
+      request = http.createHttp();
+      const response = await request.request(url, {
+        method: http.RequestMethod.GET,
+        connectTimeout: Constants.CONNECT_TIMEOUT,   // 10s
+        readTimeout: Constants.READ_TIMEOUT,
+        expectDataType: http.HttpDataType.STRING
+      });
+      if (response.responseCode &gt;= 200 &amp;&amp; response.responseCode &lt; 300) {
+        return response.result as string;
+      }
+    } catch (e) { lastError = e as Error; }
+    finally { if (request) { request.destroy(); } }
+  }
+  throw lastError;
+}</pre>
+<p><b>（2）页面跳转与数据传递（技术要求②）</b></p>
+<pre>// 列表页传参
+router.pushUrl({ url: 'pages/DetailPage', params: { id: item.id } });
+
+// 详情页接收
+aboutToAppear(): void {
+  const params = router.getParams() as Record&lt;string, string&gt;;
+  this.contentId = params['id'] ?? '';
+  this.item = MockData.contents.find((c: ContentItem) =&gt; c.id === this.contentId);
+}</pre>
+<p><b>（3）状态管理与本地持久化（技术要求③）</b></p>
+<pre>// @Watch 监听收藏态变化，自动写入 Preferences
+@State @Watch('onFavoriteChange') isFavorite: boolean = false;
+
+async onFavoriteChange(): Promise&lt;void&gt; {
+  if (this.isFavorite &amp;&amp; !this.favoriteIds.includes(this.contentId)) {
+    this.favoriteIds.push(this.contentId);
+  } else if (!this.isFavorite) {
+    this.favoriteIds = this.favoriteIds.filter((id: string) =&gt; id !== this.contentId);
+  }
+  await PreferencesUtil.save(Constants.KEY_FAVORITES, JSON.stringify(this.favoriteIds));
+}</pre>
+<p><b>（4）动画实现（技术要求④）</b></p>
+<pre>// 收藏按钮缩放动画
+Text(this.isFavorite ? '★' : '☆')
+  .scale({ x: this.scaleValue, y: this.scaleValue })
+  .animation({ duration: 200, curve: Curve.EaseOut })
+// 点击时：scaleValue 1.0 → 1.3 → 1.0
+
+// AI 消息气泡插入转场
+.transition({ type: TransitionType.Insert, opacity: 0, translate: { x: 0, y: 10 } })
+
+// 内容卡片淡入（显式动画）
+this.getUIContext().animateTo({ duration: 320, curve: Curve.EaseOut }, () =&gt; {
+  this.appearOpacity = 1;
+});</pre>
+<p><b>（5）AI 问答三级降级链（创新项）</b></p>
+<pre>static async askAI(question: string): Promise&lt;ChatMessage&gt; {
+  if (Constants.AI_PROXY_URL.length &gt; 0) {        // ① 服务端代理
+    try { return await this.callProxy(question); } catch (e) { /* 继续降级 */ }
+  }
+  const faq = MockData.matchFaq(question);          // ② 本地 FAQ
+  if (faq) { return buildMessage(faq, '本地知识库'); }
+  return buildMessage('这个问题我暂时无法回答……', '兜底提示'); // ③ 兜底
+}</pre>
+<p class="h3">3. 重难点功能实现的解决方案</p>
+<p><b>难点一：外部接口不稳定导致演示中断。</b>解决方案是设计三级降级链：在线接口失败时由 ApiService 捕获异常，返回 MockData 中的本地数据；AI 问答则按"服务端代理→本地 FAQ→兜底提示"逐级回退。经断网测试验证，飞行模式下应用仍可完整展示所有页面。</p>
+<p><b>难点二：大模型密钥不能硬编码在客户端。</b>解决方案是编写零依赖的 Node.js 代理服务部署于百度智能云，密钥只保存在服务端 .env，客户端仅请求自己的 /api/ai/chat 接口。未配置服务器或密钥时自动降级为本地 FAQ，因此课程演示不依赖服务器可用性。</p>
+<p><b>难点三：ArkTS 严格模式的编译兼容。</b>通过命令行 hvigor 编译验证，修复了根 build-profile 缺 modules 数组、EntryAbility 导入类型缺失、@ohos.* 旧式导入废弃等问题，统一改为 @kit.* 规范写法，最终 BUILD SUCCESSFUL。</p>
+
+<!-- (五) 测试 -->
+<p class="h2">(五) 项目功能测试与调试</p>
+<p>依据 SRS 编写 20 条测试用例，覆盖 FR-01~FR-06、NFR-01~NFR-08 及五项技术要求，逐条追踪需求编号。测试结果显示：功能用例 6 条、非功能与异常用例 8 条、技术要求专项 4 条、增强项 2 条均通过。其中关键验证项如下：</p>
+<table>
+  <tr><th style="width:16%">测试项</th><th style="width:44%">方法</th><th>结果</th></tr>
+  <tr><td class="c">功能测试</td><td>按 TC-01~TC-06 逐项操作页面</td><td>通过，5 项技术要求均有可演示功能</td></tr>
+  <tr><td class="c">断网降级</td><td>开启飞行模式后重启应用</td><td>通过，天气/一言读本地数据，AI 走 FAQ</td></tr>
+  <tr><td class="c">编译验证</td><td>hvigor assembleHap 命令行构建</td><td>通过，BUILD SUCCESSFUL，HAP 212KB</td></tr>
+  <tr><td class="c">服务端自测</td><td>server 目录执行 npm test</td><td>通过，健康检查/问答/参数校验 3 项 PASS</td></tr>
+  <tr><td class="c">密钥安全</td><td>全局搜索源码中的密钥字面量</td><td>通过，客户端无密钥硬编码</td></tr>
+</table>
+<p class="caption">表 1　关键测试结果汇总</p>
+<p>调试过程中主要解决三类问题：一是配置类错误（build-profile 缺 modules），通过对照 DevEco 标准模板修复；二是类型导入错误（EntryAbility 缺 Want/AbilityConstant），改用 @kit.AbilityKit 规范导入；三是废弃接口警告（router 旧接口），在保持兼容的前提下确认不影响运行，并采用 getUIContext().animateTo 新写法消除了动画相关的废弃警告。</p>
+
+<!-- ============ 五、总结 ============ -->
+<p class="h1">五、总结</p>
+<p>本次综合实验以 HarmonyDaily 每日资讯助手为载体，完成了从需求分析、系统设计、编码实现到测试交付的完整开发流程，达到实验目标。技术上，项目覆盖五项课程要求：使用 Column、Row、List、Tabs 等 ArkUI 组件搭建界面；通过 router.pushUrl 传递 id 实现页面跳转与详情展示；运用 @State、@Prop、@Watch 及 $$ 双向绑定管理状态；实现缩放、转场、淡入、呼吸四类动画；由 HttpUtil 统一封装 HTTP 请求，具备 10 秒超时、2 次重试与结果降级能力。应用聚合天气、一言、精选内容与智能问答，AI 模块采用"服务端代理→本地 FAQ→兜底提示"三级降级设计，密钥仅存于服务端，兼顾创新性与安全性。</p>
+<p>过程中我按企业 SDLC 规范推进，使用 Git 进行版本管理，建立 main/develop/feature 分支与四个里程碑标签，并编写了 IEEE 830 风格的需求规格说明书、技术方案、架构说明、页面设计、数据接入说明和测试用例文档。遇到的主要困难是接口不稳定与编译兼容问题，分别通过降级链设计和命令行编译逐一解决。本项目也让我认识到，一个可交付的应用不仅需要功能实现，更需要清晰的文档、可追踪的测试和规范的版本管理。后续若能延长期限，可进一步完善 Navigation 路由迁移、真实大模型接入效果与多设备适配验证。</p>
+
+<!-- ============ 六、成绩评定 ============ -->
+<p class="h1">六、成绩评定</p>
+<div class="score-box">
+  <p>评　语：</p>
+  <p>　</p>
+  <p>　</p>
+  <p>评分：　　　　　　　　　　　</p>
+  <p class="sign">指导教师签字：　　　　　　　　　　</p>
+  <p class="sign">年　　月　　日</p>
+</div>
+
+</body>
+</html>

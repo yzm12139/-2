@@ -1,0 +1,15 @@
+{
+  "name": "harmonydaily-ai-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HarmonyDaily AI 问答服务端代理：密钥留在服务端，客户端零密钥",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "MIT"
+}
